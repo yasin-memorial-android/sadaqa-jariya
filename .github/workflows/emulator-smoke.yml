@@ -1,0 +1,81 @@
+name: emulator-smoke
+
+# Public APK only. No source, no keys, no secrets, no unreleased builds.
+on:
+  workflow_dispatch:
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Fetch the published APK
+        run: |
+          curl -sSL -o /tmp/app.apk https://github.com/yasin-memorial-android/sadaqa-jariya/releases/download/v4.6.49/Sadaqa-Jariya.apk
+          ls -l /tmp/app.apk
+          sha256sum /tmp/app.apk
+
+      - name: Boot, install, launch, screenshot
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect
+          script: |
+            set -x
+            mkdir -p out
+            adb wait-for-device
+            adb shell wm size
+            adb install -r /tmp/app.apk
+            adb shell pm list packages | grep mohamed_morsy
+            adb logcat -c
+            adb shell am start -W -n dev.pages.mohamed_morsy.memorial/.MemorialActivity
+            sleep 10
+            adb exec-out screencap -p > out/01-welcome.png
+            adb logcat -d > out/logcat-launch.txt
+            SIZE=$(adb shell wm size | sed 's/.*: //')
+            W=${SIZE%x*}; H=${SIZE#*x}
+            tap() { adb shell input tap $(($W * $1 / 100)) $(($H * $2 / 100)); sleep 3; }
+            # start button on the welcome screen, then the five bottom tabs
+            tap 50 58
+            adb exec-out screencap -p > out/02-home.png
+            tap 68 92
+            adb exec-out screencap -p > out/03-quran.png
+            tap 50 92
+            adb exec-out screencap -p > out/04-prayer.png
+            tap 32 92
+            adb exec-out screencap -p > out/05-duas.png
+            tap 12 92
+            adb exec-out screencap -p > out/06-more.png
+            tap 87 92
+            adb exec-out screencap -p > out/07-home-again.png
+            adb logcat -d > out/logcat-screens.txt
+            # airplane mode: no network at all, cold start again
+            adb shell cmd connectivity airplane-mode enable || adb shell settings put global airplane_mode_on 1
+            sleep 3
+            adb shell am force-stop dev.pages.mohamed_morsy.memorial
+            adb logcat -c
+            adb shell am start -W -n dev.pages.mohamed_morsy.memorial/.MemorialActivity
+            sleep 10
+            adb exec-out screencap -p > out/08-offline-launch.png
+            adb shell input tap $(($W * 50 / 100)) $(($H * 58 / 100))
+            sleep 4
+            adb exec-out screencap -p > out/09-offline-home.png
+            adb logcat -d > out/logcat-offline.txt
+            adb shell cmd connectivity airplane-mode disable || adb shell settings put global airplane_mode_on 0
+
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-smoke-results
+          path: out
+          if-no-files-found: warn
