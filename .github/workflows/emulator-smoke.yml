@@ -1,5 +1,7 @@
 name: emulator-smoke
 
+# probe: scroll-home-khatma-9
+
 # Public APK only. No source, no keys, no secrets, no unreleased builds.
 on:
   workflow_dispatch:
