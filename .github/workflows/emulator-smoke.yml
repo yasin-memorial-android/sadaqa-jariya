@@ -21,7 +21,7 @@ jobs:
           ls -l /tmp/app.apk
           sha256sum /tmp/app.apk
 
-      - name: Boot, install, launch, tour, offline
+      - name: Boot, install, tour, offline
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -37,31 +37,63 @@ jobs:
             adb install -r /tmp/app.apk
             adb shell pm grant dev.pages.mohamed_morsy.memorial android.permission.ACCESS_COARSE_LOCATION || true
             adb shell pm grant dev.pages.mohamed_morsy.memorial android.permission.ACCESS_FINE_LOCATION || true
+            cat > /tmp/tour.py <<'PY'
+            import re, subprocess, sys, time
+
+            def adb(*args):
+                return subprocess.run(['adb'] + list(args), capture_output=True, text=True).stdout
+
+            def dump():
+                adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
+                return adb('shell', 'cat', '/sdcard/ui.xml')
+
+            def shot(name):
+                data = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout
+                open('out/' + name, 'wb').write(data)
+                print('shot', name)
+
+            def find(label):
+                xml = dump()
+                for m in re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
+                    if label in m.group(1):
+                        return tuple(map(int, m.group(2, 3, 4, 5)))
+                return None
+
+            def tap(label, tries=5):
+                # The start card is locked by a countdown and this emulator is slow, so keep trying until the
+                # control really leaves the screen.
+                for attempt in range(tries):
+                    box = find(label)
+                    if box is None:
+                        print('gone', label, attempt)
+                        return True
+                    x1, y1, x2, y2 = box
+                    adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+                    time.sleep(6)
+                    print('tap', label, attempt)
+                print('MISS', label)
+                return False
+
+            prefix = sys.argv[1] if len(sys.argv) > 1 else ''
+            shot(prefix + '01-welcome.png')
+            tap('ابدأ')
+            shot(prefix + '02-home.png')
+            tap('القرآن')
+            shot(prefix + '03-quran.png')
+            tap('الصلاة')
+            shot(prefix + '04-prayer.png')
+            tap('أدعية')
+            shot(prefix + '05-duas.png')
+            tap('المزيد')
+            shot(prefix + '06-more.png')
+            tap('الرئيسية')
+            shot(prefix + '07-home-again.png')
+            PY
             adb logcat -c
             adb shell am start -W -n dev.pages.mohamed_morsy.memorial/.MemorialActivity
-            sleep 12
-            adb exec-out screencap -p > out/01-welcome.png
-            adb shell uiautomator dump /sdcard/ui-welcome.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/ui-welcome.xml out/ui-welcome.xml >/dev/null 2>&1 || true
+            sleep 25
             adb logcat -d > out/logcat-launch.txt
-            SIZE=$(adb shell wm size | tr -d '\r' | sed 's/.*: //')
-            W=${SIZE%x*}
-            H=${SIZE#*x}
-            echo "screen ${W}x${H}"
-            adb shell input tap $((W*50/100)) $((H*90/100)); sleep 6
-            adb exec-out screencap -p > out/02-home.png
-            adb shell uiautomator dump /sdcard/ui-home.xml >/dev/null 2>&1 || true
-            adb pull /sdcard/ui-home.xml out/ui-home.xml >/dev/null 2>&1 || true
-            adb shell input tap $((W*68/100)) $((H*88/100)); sleep 6
-            adb exec-out screencap -p > out/03-quran.png
-            adb shell input tap $((W*50/100)) $((H*88/100)); sleep 6
-            adb exec-out screencap -p > out/04-prayer.png
-            adb shell input tap $((W*32/100)) $((H*88/100)); sleep 6
-            adb exec-out screencap -p > out/05-duas.png
-            adb shell input tap $((W*12/100)) $((H*88/100)); sleep 6
-            adb exec-out screencap -p > out/06-more.png
-            adb shell input tap $((W*87/100)) $((H*88/100)); sleep 6
-            adb exec-out screencap -p > out/07-home-again.png
+            python3 /tmp/tour.py online-
             adb logcat -d > out/logcat-screens.txt
             adb shell cmd connectivity airplane-mode enable || adb shell settings put global airplane_mode_on 1
             sleep 5
@@ -69,13 +101,8 @@ jobs:
             adb logcat -c
             adb shell am start -W -n dev.pages.mohamed_morsy.memorial/.MemorialActivity
             sleep 12
-            adb exec-out screencap -p > out/08-offline-launch.png
-            adb shell input tap $((W*50/100)) $((H*90/100)); sleep 8
-            adb exec-out screencap -p > out/09-offline-home.png
-            adb shell input tap $((W*32/100)) $((H*88/100)); sleep 6
-            adb exec-out screencap -p > out/10-offline-duas.png
-            adb shell input tap $((W*50/100)) $((H*88/100)); sleep 6
-            adb exec-out screencap -p > out/11-offline-prayer.png
+            adb exec-out screencap -p > out/offline-00-launch.png
+            python3 /tmp/tour.py offline-
             adb logcat -d > out/logcat-offline.txt
             adb shell cmd connectivity airplane-mode disable || adb shell settings put global airplane_mode_on 0
 
