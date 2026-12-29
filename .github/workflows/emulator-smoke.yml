@@ -21,7 +21,7 @@ jobs:
           ls -l /tmp/app.apk
           sha256sum /tmp/app.apk
 
-      - name: Boot, install, launch, screenshot
+      - name: Boot, install, launch, tour, offline
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -39,24 +39,28 @@ jobs:
             adb shell pm grant dev.pages.mohamed_morsy.memorial android.permission.ACCESS_FINE_LOCATION || true
             adb logcat -c
             adb shell am start -W -n dev.pages.mohamed_morsy.memorial/.MemorialActivity
-            sleep 10
+            sleep 12
             adb exec-out screencap -p > out/01-welcome.png
+            adb shell uiautomator dump /sdcard/ui-welcome.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ui-welcome.xml out/ui-welcome.xml >/dev/null 2>&1 || true
             adb logcat -d > out/logcat-launch.txt
             SIZE=$(adb shell wm size | tr -d '\r' | sed 's/.*: //')
             W=${SIZE%x*}
             H=${SIZE#*x}
             echo "screen ${W}x${H}"
-            adb shell input tap $((W*50/100)) $((H*58/100)); sleep 4
+            adb shell input tap $((W*50/100)) $((H*90/100)); sleep 6
             adb exec-out screencap -p > out/02-home.png
-            adb shell input tap $((W*68/100)) $((H*92/100)); sleep 4
+            adb shell uiautomator dump /sdcard/ui-home.xml >/dev/null 2>&1 || true
+            adb pull /sdcard/ui-home.xml out/ui-home.xml >/dev/null 2>&1 || true
+            adb shell input tap $((W*68/100)) $((H*88/100)); sleep 6
             adb exec-out screencap -p > out/03-quran.png
-            adb shell input tap $((W*50/100)) $((H*92/100)); sleep 4
+            adb shell input tap $((W*50/100)) $((H*88/100)); sleep 6
             adb exec-out screencap -p > out/04-prayer.png
-            adb shell input tap $((W*32/100)) $((H*92/100)); sleep 4
+            adb shell input tap $((W*32/100)) $((H*88/100)); sleep 6
             adb exec-out screencap -p > out/05-duas.png
-            adb shell input tap $((W*12/100)) $((H*92/100)); sleep 4
+            adb shell input tap $((W*12/100)) $((H*88/100)); sleep 6
             adb exec-out screencap -p > out/06-more.png
-            adb shell input tap $((W*87/100)) $((H*92/100)); sleep 4
+            adb shell input tap $((W*87/100)) $((H*88/100)); sleep 6
             adb exec-out screencap -p > out/07-home-again.png
             adb logcat -d > out/logcat-screens.txt
             adb shell cmd connectivity airplane-mode enable || adb shell settings put global airplane_mode_on 1
@@ -66,8 +70,12 @@ jobs:
             adb shell am start -W -n dev.pages.mohamed_morsy.memorial/.MemorialActivity
             sleep 12
             adb exec-out screencap -p > out/08-offline-launch.png
-            adb shell input tap $((W*50/100)) $((H*58/100)); sleep 5
+            adb shell input tap $((W*50/100)) $((H*90/100)); sleep 8
             adb exec-out screencap -p > out/09-offline-home.png
+            adb shell input tap $((W*32/100)) $((H*88/100)); sleep 6
+            adb exec-out screencap -p > out/10-offline-duas.png
+            adb shell input tap $((W*50/100)) $((H*88/100)); sleep 6
+            adb exec-out screencap -p > out/11-offline-prayer.png
             adb logcat -d > out/logcat-offline.txt
             adb shell cmd connectivity airplane-mode disable || adb shell settings put global airplane_mode_on 0
 
