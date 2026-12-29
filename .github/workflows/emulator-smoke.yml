@@ -38,12 +38,15 @@ jobs:
             adb install -r /tmp/app.apk
             adb shell pm grant dev.pages.mohamed_morsy.memorial android.permission.ACCESS_COARSE_LOCATION || true
             adb shell pm grant dev.pages.mohamed_morsy.memorial android.permission.ACCESS_FINE_LOCATION || true
+            adb emu geo fix 55.7449 24.2075
+            adb shell dumpsys location > out/location.txt || true
             adb logcat -c
             adb shell am start -W -n dev.pages.mohamed_morsy.memorial/.MemorialActivity
             sleep 25
             adb logcat -d > out/logcat-launch.txt
             python3 /tmp/tour.py online-
             adb logcat -d > out/logcat-screens.txt
+            adb shell dumpsys meminfo dev.pages.mohamed_morsy.memorial > out/meminfo-online.txt || true
             adb shell cmd connectivity airplane-mode enable || adb shell settings put global airplane_mode_on 1
             sleep 5
             adb shell am force-stop dev.pages.mohamed_morsy.memorial
@@ -53,6 +56,7 @@ jobs:
             adb exec-out screencap -p > out/offline-00-launch.png
             python3 /tmp/tour.py offline-
             adb logcat -d > out/logcat-offline.txt
+            adb shell dumpsys meminfo dev.pages.mohamed_morsy.memorial > out/meminfo-offline.txt || true
             adb shell cmd connectivity airplane-mode disable || adb shell settings put global airplane_mode_on 0
 
       - name: Upload results
