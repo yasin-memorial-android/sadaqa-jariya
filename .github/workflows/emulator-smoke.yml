@@ -32,63 +32,12 @@ jobs:
           script: |
             set -x
             mkdir -p out
+            echo 'aW1wb3J0IHJlLCBzdWJwcm9jZXNzLCBzeXMsIHRpbWUKCmRlZiBhZGIoKmFyZ3MpOgogICAgcmV0dXJuIHN1YnByb2Nlc3MucnVuKFsnYWRiJ10gKyBsaXN0KGFyZ3MpLCBjYXB0dXJlX291dHB1dD1UcnVlLCB0ZXh0PVRydWUpLnN0ZG91dAoKZGVmIGR1bXAoKToKICAgIGFkYignc2hlbGwnLCAndWlhdXRvbWF0b3InLCAnZHVtcCcsICcvc2RjYXJkL3VpLnhtbCcpCiAgICByZXR1cm4gYWRiKCdzaGVsbCcsICdjYXQnLCAnL3NkY2FyZC91aS54bWwnKQoKZGVmIHNob3QobmFtZSk6CiAgICBkYXRhID0gc3VicHJvY2Vzcy5ydW4oWydhZGInLCAnZXhlYy1vdXQnLCAnc2NyZWVuY2FwJywgJy1wJ10sIGNhcHR1cmVfb3V0cHV0PVRydWUpLnN0ZG91dAogICAgb3Blbignb3V0LycgKyBuYW1lLCAnd2InKS53cml0ZShkYXRhKQogICAgcHJpbnQoJ3Nob3QnLCBuYW1lKQoKZGVmIGZpbmQobGFiZWwpOgogICAgeG1sID0gZHVtcCgpCiAgICBmb3IgbSBpbiByZS5maW5kaXRlcihyJyg/OnRleHR8Y29udGVudC1kZXNjKT0iKFteIl0qKSJbXj5dKmJvdW5kcz0iXFsoXGQrKSwoXGQrKVxdXFsoXGQrKSwoXGQrKVxdIicsIHhtbCk6CiAgICAgICAgaWYgbGFiZWwgaW4gbS5ncm91cCgxKToKICAgICAgICAgICAgcmV0dXJuIHR1cGxlKG1hcChpbnQsIG0uZ3JvdXAoMiwgMywgNCwgNSkpKQogICAgcmV0dXJuIE5vbmUKCmRlZiB0YXAobGFiZWwsIHRyaWVzPTUpOgogICAgZm9yIGF0dGVtcHQgaW4gcmFuZ2UodHJpZXMpOgogICAgICAgIGJveCA9IGZpbmQobGFiZWwpCiAgICAgICAgaWYgYm94IGlzIE5vbmU6CiAgICAgICAgICAgIHByaW50KCdnb25lJywgbGFiZWwsIGF0dGVtcHQpCiAgICAgICAgICAgIHJldHVybiBUcnVlCiAgICAgICAgeDEsIHkxLCB4MiwgeTIgPSBib3gKICAgICAgICBhZGIoJ3NoZWxsJywgJ2lucHV0JywgJ3RhcCcsIHN0cigoeDEgKyB4MikgLy8gMiksIHN0cigoeTEgKyB5MikgLy8gMikpCiAgICAgICAgdGltZS5zbGVlcCg2KQogICAgICAgIHByaW50KCd0YXAnLCBsYWJlbCwgYXR0ZW1wdCkKICAgIHByaW50KCdNSVNTJywgbGFiZWwpCiAgICByZXR1cm4gRmFsc2UKCnByZWZpeCA9IHN5cy5hcmd2WzFdIGlmIGxlbihzeXMuYXJndikgPiAxIGVsc2UgJycKc2hvdChwcmVmaXggKyAnMDEtd2VsY29tZS5wbmcnKQp0YXAoJ9in2KjYr9ijJykKc2hvdChwcmVmaXggKyAnMDItaG9tZS5wbmcnKQp0YXAoJ9in2YTZgtix2KLZhicpCnNob3QocHJlZml4ICsgJzAzLXF1cmFuLnBuZycpCnRhcCgn2KfZhNi12YTYp9ipJykKc2hvdChwcmVmaXggKyAnMDQtcHJheWVyLnBuZycpCnRhcCgn2KPYr9i52YrYqScpCnNob3QocHJlZml4ICsgJzA1LWR1YXMucG5nJykKdGFwKCfYp9mE2YXYstmK2K8nKQpzaG90KHByZWZpeCArICcwNi1tb3JlLnBuZycpCnRhcCgn2KfZhNix2KbZitiz2YrYqScpCnNob3QocHJlZml4ICsgJzA3LWhvbWUtYWdhaW4ucG5nJykK' | base64 -d > /tmp/tour.py
             adb wait-for-device
             adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
             adb install -r /tmp/app.apk
             adb shell pm grant dev.pages.mohamed_morsy.memorial android.permission.ACCESS_COARSE_LOCATION || true
             adb shell pm grant dev.pages.mohamed_morsy.memorial android.permission.ACCESS_FINE_LOCATION || true
-            cat > /tmp/tour.py <<'PY'
-            import re, subprocess, sys, time
-
-            def adb(*args):
-                return subprocess.run(['adb'] + list(args), capture_output=True, text=True).stdout
-
-            def dump():
-                adb('shell', 'uiautomator', 'dump', '/sdcard/ui.xml')
-                return adb('shell', 'cat', '/sdcard/ui.xml')
-
-            def shot(name):
-                data = subprocess.run(['adb', 'exec-out', 'screencap', '-p'], capture_output=True).stdout
-                open('out/' + name, 'wb').write(data)
-                print('shot', name)
-
-            def find(label):
-                xml = dump()
-                for m in re.finditer(r'(?:text|content-desc)="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', xml):
-                    if label in m.group(1):
-                        return tuple(map(int, m.group(2, 3, 4, 5)))
-                return None
-
-            def tap(label, tries=5):
-                # The start card is locked by a countdown and this emulator is slow, so keep trying until the
-                # control really leaves the screen.
-                for attempt in range(tries):
-                    box = find(label)
-                    if box is None:
-                        print('gone', label, attempt)
-                        return True
-                    x1, y1, x2, y2 = box
-                    adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
-                    time.sleep(6)
-                    print('tap', label, attempt)
-                print('MISS', label)
-                return False
-
-            prefix = sys.argv[1] if len(sys.argv) > 1 else ''
-            shot(prefix + '01-welcome.png')
-            tap('ابدأ')
-            shot(prefix + '02-home.png')
-            tap('القرآن')
-            shot(prefix + '03-quran.png')
-            tap('الصلاة')
-            shot(prefix + '04-prayer.png')
-            tap('أدعية')
-            shot(prefix + '05-duas.png')
-            tap('المزيد')
-            shot(prefix + '06-more.png')
-            tap('الرئيسية')
-            shot(prefix + '07-home-again.png')
-            PY
             adb logcat -c
             adb shell am start -W -n dev.pages.mohamed_morsy.memorial/.MemorialActivity
             sleep 25
@@ -100,7 +49,7 @@ jobs:
             adb shell am force-stop dev.pages.mohamed_morsy.memorial
             adb logcat -c
             adb shell am start -W -n dev.pages.mohamed_morsy.memorial/.MemorialActivity
-            sleep 12
+            sleep 25
             adb exec-out screencap -p > out/offline-00-launch.png
             python3 /tmp/tour.py offline-
             adb logcat -d > out/logcat-offline.txt
