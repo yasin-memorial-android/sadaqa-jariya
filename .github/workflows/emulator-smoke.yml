@@ -17,11 +17,11 @@ jobs:
 
       - name: Fetch the published APK
         run: |
-          curl -sSL -o /tmp/app.apk https://github.com/yasin-memorial-android/sadaqa-jariya/releases/download/v4.6.53/Sadaqa-Jariya.apk
+          curl -sSL -o /tmp/app.apk https://github.com/yasin-memorial-android/sadaqa-jariya/releases/download/v4.6.54/Sadaqa-Jariya.apk
           ls -l /tmp/app.apk
           sha256sum /tmp/app.apk
 
-      - name: Boot, install, tour, offline
+      - name: Boot, install, tour, offline, fresh-location
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 30
@@ -33,6 +33,7 @@ jobs:
             set -x
             mkdir -p out
             echo 'aW1wb3J0IHJlLCBzdWJwcm9jZXNzLCBzeXMsIHRpbWUKCmRlZiBhZGIoKmFyZ3MpOgogICAgcmV0dXJuIHN1YnByb2Nlc3MucnVuKFsnYWRiJ10gKyBsaXN0KGFyZ3MpLCBjYXB0dXJlX291dHB1dD1UcnVlLCB0ZXh0PVRydWUpLnN0ZG91dAoKZGVmIGR1bXAoKToKICAgIGFkYignc2hlbGwnLCAndWlhdXRvbWF0b3InLCAnZHVtcCcsICcvc2RjYXJkL3VpLnhtbCcpCiAgICByZXR1cm4gYWRiKCdzaGVsbCcsICdjYXQnLCAnL3NkY2FyZC91aS54bWwnKQoKZGVmIHNob3QobmFtZSk6CiAgICBkYXRhID0gc3VicHJvY2Vzcy5ydW4oWydhZGInLCAnZXhlYy1vdXQnLCAnc2NyZWVuY2FwJywgJy1wJ10sIGNhcHR1cmVfb3V0cHV0PVRydWUpLnN0ZG91dAogICAgb3Blbignb3V0LycgKyBuYW1lLCAnd2InKS53cml0ZShkYXRhKQogICAgcHJpbnQoJ3Nob3QnLCBuYW1lKQoKZGVmIGZpbmQobGFiZWwpOgogICAgeG1sID0gZHVtcCgpCiAgICBmb3IgbSBpbiByZS5maW5kaXRlcihyJyg/OnRleHR8Y29udGVudC1kZXNjKT0iKFteIl0qKSJbXj5dKmJvdW5kcz0iXFsoXGQrKSwoXGQrKVxdXFsoXGQrKSwoXGQrKVxdIicsIHhtbCk6CiAgICAgICAgaWYgbGFiZWwgaW4gbS5ncm91cCgxKToKICAgICAgICAgICAgcmV0dXJuIHR1cGxlKG1hcChpbnQsIG0uZ3JvdXAoMiwgMywgNCwgNSkpKQogICAgcmV0dXJuIE5vbmUKCmRlZiB0YXAobGFiZWwsIHRyaWVzPTUpOgogICAgZm9yIGF0dGVtcHQgaW4gcmFuZ2UodHJpZXMpOgogICAgICAgIGJveCA9IGZpbmQobGFiZWwpCiAgICAgICAgaWYgYm94IGlzIE5vbmU6CiAgICAgICAgICAgIHByaW50KCdnb25lJywgbGFiZWwsIGF0dGVtcHQpCiAgICAgICAgICAgIHJldHVybiBUcnVlCiAgICAgICAgeDEsIHkxLCB4MiwgeTIgPSBib3gKICAgICAgICBhZGIoJ3NoZWxsJywgJ2lucHV0JywgJ3RhcCcsIHN0cigoeDEgKyB4MikgLy8gMiksIHN0cigoeTEgKyB5MikgLy8gMikpCiAgICAgICAgdGltZS5zbGVlcCg2KQogICAgICAgIHByaW50KCd0YXAnLCBsYWJlbCwgYXR0ZW1wdCkKICAgIHByaW50KCdNSVNTJywgbGFiZWwpCiAgICByZXR1cm4gRmFsc2UKCnByZWZpeCA9IHN5cy5hcmd2WzFdIGlmIGxlbihzeXMuYXJndikgPiAxIGVsc2UgJycKc2hvdChwcmVmaXggKyAnMDEtd2VsY29tZS5wbmcnKQp0YXAoJ9in2KjYr9ijJykKc2hvdChwcmVmaXggKyAnMDItaG9tZS5wbmcnKQp0YXAoJ9in2YTZgtix2KLZhicpCnNob3QocHJlZml4ICsgJzAzLXF1cmFuLnBuZycpCnRhcCgn2KfZhNi12YTYp9ipJykKc2hvdChwcmVmaXggKyAnMDQtcHJheWVyLnBuZycpCnRhcCgn2KPYr9i52YrYqScpCnNob3QocHJlZml4ICsgJzA1LWR1YXMucG5nJykKdGFwKCfYp9mE2YXYstmK2K8nKQpzaG90KHByZWZpeCArICcwNi1tb3JlLnBuZycpCnRhcCgn2KfZhNix2KbZitiz2YrYqScpCnNob3QocHJlZml4ICsgJzA3LWhvbWUtYWdhaW4ucG5nJykK' | base64 -d > /tmp/tour.py
+            echo 'aW1wb3J0IHJlLCBzdWJwcm9jZXNzLCBzeXMsIHRpbWUKCmRlZiBhZGIoKmFyZ3MpOgogICAgcmV0dXJuIHN1YnByb2Nlc3MucnVuKFsnYWRiJ10gKyBsaXN0KGFyZ3MpLCBjYXB0dXJlX291dHB1dD1UcnVlLCB0ZXh0PVRydWUpLnN0ZG91dAoKZGVmIGR1bXAoKToKICAgIGFkYignc2hlbGwnLCAndWlhdXRvbWF0b3InLCAnZHVtcCcsICcvc2RjYXJkL3VpLnhtbCcpCiAgICByZXR1cm4gYWRiKCdzaGVsbCcsICdjYXQnLCAnL3NkY2FyZC91aS54bWwnKQoKZGVmIHNob3QobmFtZSk6CiAgICBkYXRhID0gc3VicHJvY2Vzcy5ydW4oWydhZGInLCAnZXhlYy1vdXQnLCAnc2NyZWVuY2FwJywgJy1wJ10sIGNhcHR1cmVfb3V0cHV0PVRydWUpLnN0ZG91dAogICAgb3Blbignb3V0LycgKyBuYW1lLCAnd2InKS53cml0ZShkYXRhKQogICAgcHJpbnQoJ3Nob3QnLCBuYW1lKQoKZGVmIGZpbmQobGFiZWwpOgogICAgeG1sID0gZHVtcCgpCiAgICBmb3IgbSBpbiByZS5maW5kaXRlcihyJyg/OnRleHR8Y29udGVudC1kZXNjKT0iKFteIl0qKSJbXj5dKmJvdW5kcz0iXFsoXGQrKSwoXGQrKVxdXFsoXGQrKSwoXGQrKVxdIicsIHhtbCk6CiAgICAgICAgaWYgbGFiZWwgaW4gbS5ncm91cCgxKToKICAgICAgICAgICAgcmV0dXJuIHR1cGxlKG1hcChpbnQsIG0uZ3JvdXAoMiwgMywgNCwgNSkpKQogICAgcmV0dXJuIE5vbmUKCmRlZiB0YXAobGFiZWwpOgogICAgYm94ID0gZmluZChsYWJlbCkKICAgIGlmIGJveCBpcyBOb25lOgogICAgICAgIHByaW50KCdnb25lJywgbGFiZWwpCiAgICAgICAgcmV0dXJuIEZhbHNlCiAgICB4MSwgeTEsIHgyLCB5MiA9IGJveAogICAgYWRiKCdzaGVsbCcsICdpbnB1dCcsICd0YXAnLCBzdHIoKHgxICsgeDIpIC8vIDIpLCBzdHIoKHkxICsgeTIpIC8vIDIpKQogICAgcHJpbnQoJ3RhcCcsIGxhYmVsKQogICAgcmV0dXJuIFRydWUKCnRhcCgnXHUwNjI3XHUwNjI4XHUwNjJmXHUwNjIzJykKdGltZS5zbGVlcCg1KQp0YXAoJ1x1MDYyN1x1MDY0NFx1MDYzNVx1MDY0NFx1MDYyN1x1MDYyOScpCnRpbWUuc2xlZXAoMTgpCnNob3QoJ2ZyZXNoLTAxLXByYXllci5wbmcnKQpvcGVuKCdvdXQvZnJlc2gtcHJheWVyLXVpLnhtbCcsICd3Jykud3JpdGUoZHVtcCgpKQpwcmludCgnVUkgRFVNUCBXUklUVEVOJykK' | base64 -d > /tmp/probe.py
             adb wait-for-device
             adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
             adb install -r /tmp/app.apk
@@ -60,6 +61,21 @@ jobs:
             python3 /tmp/tour.py offline-
             adb logcat -d > out/logcat-offline.txt
             adb shell dumpsys meminfo dev.pages.mohamed_morsy.memorial > out/meminfo-offline.txt || true
+            adb shell pm clear dev.pages.mohamed_morsy.memorial
+            adb shell pm grant dev.pages.mohamed_morsy.memorial android.permission.ACCESS_COARSE_LOCATION || true
+            adb shell pm grant dev.pages.mohamed_morsy.memorial android.permission.ACCESS_FINE_LOCATION || true
+            adb shell cmd connectivity airplane-mode enable || adb shell settings put global airplane_mode_on 1
+            adb shell settings get global airplane_mode_on > out/airplane.txt
+            echo "geo fix fresh: $(adb emu geo fix 55.7449 24.2075 2>&1)"
+            sleep 3
+            adb shell dumpsys location > out/location-fresh.txt || true
+            adb logcat -c
+            adb shell am start -W -n dev.pages.mohamed_morsy.memorial/.MemorialActivity
+            sleep 20
+            python3 /tmp/probe.py
+            adb exec-out screencap -p > out/fresh-02-prayer-late.png
+            adb logcat -d > out/logcat-fresh.txt
+            adb shell dumpsys location > out/location-after.txt || true
             adb shell cmd connectivity airplane-mode disable || adb shell settings put global airplane_mode_on 0
 
       - name: Upload results
