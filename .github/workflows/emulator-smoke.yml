@@ -33,41 +33,40 @@ jobs:
             set -x
             mkdir -p out
             adb wait-for-device
-            adb shell wm size
+            adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
             adb install -r /tmp/app.apk
-            adb shell pm list packages | grep mohamed_morsy
+            adb shell pm grant dev.pages.mohamed_morsy.memorial android.permission.ACCESS_COARSE_LOCATION || true
+            adb shell pm grant dev.pages.mohamed_morsy.memorial android.permission.ACCESS_FINE_LOCATION || true
             adb logcat -c
             adb shell am start -W -n dev.pages.mohamed_morsy.memorial/.MemorialActivity
             sleep 10
             adb exec-out screencap -p > out/01-welcome.png
             adb logcat -d > out/logcat-launch.txt
-            SIZE=$(adb shell wm size | sed 's/.*: //')
-            W=${SIZE%x*}; H=${SIZE#*x}
-            tap() { adb shell input tap $(($W * $1 / 100)) $(($H * $2 / 100)); sleep 3; }
-            # start button on the welcome screen, then the five bottom tabs
-            tap 50 58
+            SIZE=$(adb shell wm size | tr -d '\r' | sed 's/.*: //')
+            W=${SIZE%x*}
+            H=${SIZE#*x}
+            echo "screen ${W}x${H}"
+            adb shell input tap $((W*50/100)) $((H*58/100)); sleep 4
             adb exec-out screencap -p > out/02-home.png
-            tap 68 92
+            adb shell input tap $((W*68/100)) $((H*92/100)); sleep 4
             adb exec-out screencap -p > out/03-quran.png
-            tap 50 92
+            adb shell input tap $((W*50/100)) $((H*92/100)); sleep 4
             adb exec-out screencap -p > out/04-prayer.png
-            tap 32 92
+            adb shell input tap $((W*32/100)) $((H*92/100)); sleep 4
             adb exec-out screencap -p > out/05-duas.png
-            tap 12 92
+            adb shell input tap $((W*12/100)) $((H*92/100)); sleep 4
             adb exec-out screencap -p > out/06-more.png
-            tap 87 92
+            adb shell input tap $((W*87/100)) $((H*92/100)); sleep 4
             adb exec-out screencap -p > out/07-home-again.png
             adb logcat -d > out/logcat-screens.txt
-            # airplane mode: no network at all, cold start again
             adb shell cmd connectivity airplane-mode enable || adb shell settings put global airplane_mode_on 1
-            sleep 3
+            sleep 5
             adb shell am force-stop dev.pages.mohamed_morsy.memorial
             adb logcat -c
             adb shell am start -W -n dev.pages.mohamed_morsy.memorial/.MemorialActivity
-            sleep 10
+            sleep 12
             adb exec-out screencap -p > out/08-offline-launch.png
-            adb shell input tap $(($W * 50 / 100)) $(($H * 58 / 100))
-            sleep 4
+            adb shell input tap $((W*50/100)) $((H*58/100)); sleep 5
             adb exec-out screencap -p > out/09-offline-home.png
             adb logcat -d > out/logcat-offline.txt
             adb shell cmd connectivity airplane-mode disable || adb shell settings put global airplane_mode_on 0
