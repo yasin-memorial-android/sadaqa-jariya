@@ -1,6 +1,6 @@
 name: emulator-smoke
 
-# probe: build243-export-city
+# probe: build244-export-city
 
 # Public APK only. No source, no keys, no secrets, no unreleased builds.
 on:
@@ -19,7 +19,7 @@ jobs:
 
       - name: Fetch the published APK
         run: |
-          curl -sSL -o /tmp/app.apk https://github.com/yasin-memorial-android/sadaqa-jariya/releases/download/v4.6.83/Sadaqa-Jariya.apk
+          curl -sSL -o /tmp/app.apk https://github.com/yasin-memorial-android/sadaqa-jariya/releases/download/v4.6.84/Sadaqa-Jariya.apk
           ls -l /tmp/app.apk
           sha256sum /tmp/app.apk
 
